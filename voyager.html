@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Voyager - AI Travel Planner</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>    <!-- Include the Voyager API Client -->
+    <script src="voyager_client.js"></script><style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fb;
+        }
+        .headline-font {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+        /* Itinerary Display Styles */
+        .itinerary-result {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(16px);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        .itinerary-result.adapted {
+            border-color: #15629a;
+            box-shadow: 0 0 20px rgba(21, 98, 154, 0.2);
+        }
+        .day-itinerary {
+            background: #f7f9fb;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border: 1px solid #e0e3e5;
+        }
+        .activity {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            background: white;
+            border-radius: 0.5rem;
+            border-left: 4px solid #00426d;
+        }
+        .activity.morning { border-left-color: #1b6d24; }
+        .activity.afternoon { border-left-color: #6a2d00; }
+        .activity.evening { border-left-color: #ba1a1a; }
+        .activity.night { border-left-color: #2d3133; }
+        .activity-time {
+            font-weight: bold;
+            color: #00426d;
+            min-width: 80px;
+        }
+        .alerts, .recommendations, .alternatives {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .alerts { background: #f8d7da; border-color: #f5c6cb; }
+        .error { background: #f8d7da; color: #721c24; padding: 1rem; border-radius: 0.5rem; margin: 1rem 0; }
+        
+        /* Profile Modal Styles */
+        #profile-modal {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .profile-modal-backdrop {
+            background: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.2s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        input[type="checkbox"], input[type="radio"] {
+            cursor: pointer;
+            accent-color: #00426d;
+        }
+        input[type="range"] {
+            width: 100%;
+            accent-color: #00426d;
+        }
+        #profile-form input, #profile-form select {
+            border: 1px solid #c1c7d1;
+            border-radius: 0.375rem;
+        }
+        #profile-form input:focus, #profile-form select:focus {
+            outline: none;
+            border-color: #00426d;
+            box-shadow: 0 0 0 3px rgba(0, 66, 109, 0.1);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "error-container": "#ffdad6",
+                        "on-surface": "#191c1e",
+                        "primary-fixed": "#cfe4ff",
+                        "surface-container": "#eceef0",
+                        "on-error-container": "#93000a",
+                        "surface-bright": "#f7f9fb",
+                        "on-tertiary": "#ffffff",
+                        "on-tertiary-fixed-variant": "#763300",
+                        "surface-tint": "#15629a",
+                        "on-tertiary-container": "#ffbd99",
+                        "on-background": "#191c1e",
+                        "on-error": "#ffffff",
+                        "inverse-primary": "#9acbff",
+                        "on-secondary-fixed-variant": "#005312",
+                        "inverse-on-surface": "#eff1f3",
+                        "secondary-container": "#a0f399",
+                        "error": "#ba1a1a",
+                        "on-surface-variant": "#414750",
+                        "on-secondary-fixed": "#002204",
+                        "surface-container-low": "#f2f4f6",
+                        "primary-fixed-dim": "#9acbff",
+                        "surface-container-high": "#e6e8ea",
+                        "surface-container-highest": "#e0e3e5",
+                        "on-primary-container": "#a6d0ff",
+                        "secondary-fixed-dim": "#88d982",
+                        "on-secondary": "#ffffff",
+                        "outline": "#717881",
+                        "surface-dim": "#d8dadc",
+                        "tertiary-container": "#8e3f00",
+                        "background": "#f7f9fb",
+                        "surface-variant": "#e0e3e5",
+                        "on-primary": "#ffffff",
+                        "primary-container": "#005a92",
+                        "surface-container-lowest": "#ffffff",
+                        "primary": "#00426d",
+                        "secondary": "#1b6d24",
+                        "surface": "#f7f9fb",
+                        "on-primary-fixed": "#001d34",
+                        "inverse-surface": "#2d3133",
+                        "tertiary": "#6a2d00",
+                        "secondary-fixed": "#a3f69c",
+                        "on-secondary-container": "#217128",
+                        "on-primary-fixed-variant": "#004a79",
+                        "outline-variant": "#c1c7d1",
+                        "tertiary-fixed": "#ffdbc9",
+                        "on-tertiary-fixed": "#331200",
+                        "tertiary-fixed-dim": "#ffb68d"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface min-h-screen text-on-surface overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-slate-50/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-sm dark:shadow-none flex justify-between items-center px-6 py-4 w-full">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary-container">
+<img alt="user_profile_picture" class="w-full h-full object-cover" data-alt="portrait of a young man with a friendly smile, outdoor natural lighting, professional photography style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjm-RNEDJ3ZrconH49Ch9voutKpUvo3-IiXo_1JqGYC7S4JRCoPzBW76uVMSpYB1iIC6-ozJB1NDEqGo33EAhqiKQ9IkftfuUKWCU3JnlXGwJAmRafwuvJfFtc6aTcT5Nc9w20xtQdoLF6GjqBv7yo7T8wRfQLG8H0tyBVQHOjZVaTWzNH1NSddwCltuv-w620qkZ45h_YANBEtVBqs2_DQ1ASNgYK5VBR9CSn78lu3IprrLW0XXvyjh0z6V9nAp3FxpQdkws5rxvK"/>
+</div>
+<span class="text-xl font-black text-sky-900 dark:text-sky-50 font-['Plus_Jakarta_Sans'] tracking-tight">Voyager</span>
+</div>
+<button class="w-10 h-10 flex items-center justify-center rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-colors">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</header>
+<main class="pt-24 pb-32 px-6 max-w-5xl mx-auto">
+<!-- Hero Greeting -->
+<section class="mb-8">
+<h1 class="headline-font text-4xl font-extrabold text-on-surface tracking-tight mb-2">Good morning, Alex!</h1>
+<p class="text-on-surface-variant font-body text-lg">Where should your next adventure begin?</p>
+<button onclick="voyagerUI.showProfileModal()" class="mt-4 bg-primary text-on-primary px-4 py-2 rounded-full text-sm font-bold hover:scale-105 transition-all">
+    Create/Update Profile
+</button>
+</section>
+<!-- Glassmorphism Search Bar -->
+<section class="mb-10 relative">
+<div class="glass-panel p-4 rounded-lg shadow-sm flex items-center gap-3 border border-white/20">
+<span class="material-symbols-outlined text-primary" data-icon="explore">explore</span>
+<input id="destination-search" class="bg-transparent border-none focus:ring-0 w-full text-lg font-medium placeholder:text-slate-400" placeholder="Search destinations, experiences..." type="text"/>
+<button onclick="voyagerUI && voyagerUI.userProfile ? voyagerUI.generateItineraryFromProfile() : voyagerUI.showProfileModal()" class="bg-primary text-on-primary px-6 py-3 rounded-full font-bold shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all">
+                    Plan
+                </button>
+</div>
+</section>
+<!-- Quick Filters -->
+<section class="mb-12">
+<div class="flex items-center gap-4 overflow-x-auto pb-4 no-scrollbar">
+<div class="flex-shrink-0 flex items-center gap-2 bg-secondary-container text-on-secondary-container px-4 py-2 rounded-full font-semibold transition-transform hover:scale-105 cursor-pointer">
+<span class="material-symbols-outlined text-sm" data-icon="payments">payments</span>
+<span class="text-sm">Budget</span>
+</div>
+<div class="flex-shrink-0 flex items-center gap-2 bg-surface-container-low text-on-surface-variant px-4 py-2 rounded-full font-semibold hover:bg-surface-container-high transition-all cursor-pointer">
+<span class="material-symbols-outlined text-sm" data-icon="interests">interests</span>
+<span class="text-sm">Interests</span>
+</div>
+<div class="flex-shrink-0 flex items-center gap-2 bg-surface-container-low text-on-surface-variant px-4 py-2 rounded-full font-semibold hover:bg-surface-container-high transition-all cursor-pointer">
+<span class="material-symbols-outlined text-sm" data-icon="schedule">schedule</span>
+<span class="text-sm">Duration</span>
+</div>
+<div class="flex-shrink-0 flex items-center gap-2 bg-surface-container-low text-on-surface-variant px-4 py-2 rounded-full font-semibold hover:bg-surface-container-high transition-all cursor-pointer">
+<span class="material-symbols-outlined text-sm" data-icon="eco">eco</span>
+<span class="text-sm">Eco-Travel</span>
+</div>
+</div>
+</section>
+<!-- Suggested Carousel -->
+<section>
+<div class="flex justify-between items-end mb-6">
+<h2 class="headline-font text-2xl font-bold text-on-surface">Suggested for you</h2>
+<button class="text-primary font-bold text-sm hover:underline">View all</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<!-- Kyoto Card -->
+<div class="group relative bg-surface-container-lowest rounded-lg overflow-hidden shadow-sm transition-all duration-300 hover:scale-[1.02]">
+<div class="aspect-[4/5] relative">
+<img alt="Kyoto" class="w-full h-full object-cover" data-alt="traditional wooden temple in Kyoto surrounded by vibrant autumn maple leaves in shades of red and orange, serene atmosphere" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhvs-OEgIjA5YhlzV2jAcg2W54SxGv7Sl3cfFsi0dRf9kXONEEKOTtFLipyOa3IXHPiZ3D-rz3fkosyU3CQYgtQ2xLk5i_FSY5Vvsc15EU2Vc-CfLifzXBdzavOHa5bDNAGSnUS8qIbzr0lUuGab6gL-otIUdODL-8rsCSwuuA6L6nSUxUsR0B8wnVk_tUK_Q9yjgvD345rm7dejWFQYJCtJStFX-8hRo3djYyxZf2QDhIVZbME7Ag53uGV0UbxnarumT0IEcF13W3"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+<div class="absolute bottom-6 left-6 right-6">
+<span class="text-white/80 font-semibold text-xs tracking-widest uppercase mb-1 block">Japan</span>
+<h3 class="text-white text-2xl font-bold headline-font">Kyoto</h3>
+</div>
+</div>
+<div class="p-6">
+<p class="text-on-surface-variant text-sm line-clamp-2">Experience the serene beauty of ancient temples and traditional tea houses.</p>
+<div class="mt-4 flex items-center justify-between">
+<span class="text-secondary font-bold text-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-xs" data-icon="eco" style="font-variation-settings: 'FILL' 1;">eco</span>
+                                Sustainable
+                            </span>
+<span class="text-on-surface font-black">$1,200+</span>
+</div>
+</div>
+</div>
+<!-- Bali Card -->
+<div class="group relative bg-surface-container-lowest rounded-lg overflow-hidden shadow-sm transition-all duration-300 hover:scale-[1.02] md:mt-12">
+<div class="aspect-[4/5] relative">
+<img alt="Bali" class="w-full h-full object-cover" data-alt="aerial view of lush green terraced rice fields in Bali, tropical palm trees, misty morning sunlight filtering through" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwwOxFaI7vMTanB5AB9ce4G58DUqjq6BJp5AVTQnZT4tg_E6CCYn_NlU6nGXJHcMkB90RD2JjlSYdbbmIM8gYSANjgw4RdFvMv5V9jxYnMjLdgDodlW6pbTE-WAcmt19HRDp3iFfeR3fZCxkXm4z-ckUATQ4t6uFgD_QNUAPzonn8hefBhE8fre25hE6q-zoFTp1PrhgYyiOfrGrzXAVZWevZrDxr9tJAeedkMEUPkz09mNt5eZEHv1NLGMugXjuVeL5XhrhUXxeGo"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+<div class="absolute bottom-6 left-6 right-6">
+<span class="text-white/80 font-semibold text-xs tracking-widest uppercase mb-1 block">Indonesia</span>
+<h3 class="text-white text-2xl font-bold headline-font">Bali</h3>
+</div>
+</div>
+<div class="p-6">
+<p class="text-on-surface-variant text-sm line-clamp-2">Tropical paradise with vibrant culture and stunning natural landscapes.</p>
+<div class="mt-4 flex items-center justify-between">
+<span class="text-tertiary-container bg-tertiary-fixed text-on-tertiary-fixed px-2 py-0.5 rounded text-[10px] font-bold uppercase">Trending</span>
+<span class="text-on-surface font-black">$850+</span>
+</div>
+</div>
+</div>
+<!-- Paris Card -->
+<div class="group relative bg-surface-container-lowest rounded-lg overflow-hidden shadow-sm transition-all duration-300 hover:scale-[1.02]">
+<div class="aspect-[4/5] relative">
+<img alt="Paris" class="w-full h-full object-cover" data-alt="street view of Eiffel Tower in Paris at dusk, warm street lamps, romantic atmosphere with soft blue and pink sky" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCtaA2dcwwTDVY3ldvFnVGe1iNkZXCsMTPXtaokkgln_-YF-5Pl4ytpdFm-_E8aajzcibmvNvbMWXiwQ6vslD9goMD-FTW-66PlEQUM--1wsHn7sv4fI8PtDjPtILZoBGtYVjqhPK5M39g7fLy2V9f1vQTXNABFn-beNSQD5zJW3RQqK3uMJVXOCp1cF6pDOxt2VeDhHKtHMB-kY3difrJ1EVIEjubK59lfDqnz_GDPQbEOYsq-ytESBmbFqf0ZTyYP0RfIZ9hE94Pc"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+<div class="absolute bottom-6 left-6 right-6">
+<span class="text-white/80 font-semibold text-xs tracking-widest uppercase mb-1 block">France</span>
+<h3 class="text-white text-2xl font-bold headline-font">Paris</h3>
+</div>
+</div>
+<div class="p-6">
+<p class="text-on-surface-variant text-sm line-clamp-2">The city of light, world-class gastronomy, and timeless romantic charm.</p>
+<div class="mt-4 flex items-center justify-between">
+<span class="text-on-surface-variant text-sm">7 Days Planned</span>
+<span class="text-on-surface font-black">$2,100+</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- AI Assistant Preview (Minimalist) -->
+<section class="mt-16 bg-primary-container/20 rounded-lg p-8 border border-primary/10">
+<div class="flex items-start gap-6">
+<div class="bg-primary p-4 rounded-full text-on-primary">
+<span class="material-symbols-outlined" data-icon="smart_toy">smart_toy</span>
+</div>
+<div class="flex-1">
+<h4 class="headline-font text-xl font-bold text-primary-fixed-dim">AI Travel Assistant</h4>
+<p class="text-on-surface-variant mt-2 max-w-md">"I've noticed you enjoy mountain landscapes. Should I search for some cozy retreats in the Swiss Alps?"</p>
+<div class="mt-6 flex gap-3">
+<button class="bg-primary text-on-primary px-5 py-2 rounded-full text-sm font-bold">Yes, please</button>
+<button class="bg-surface-container-highest text-on-surface px-5 py-2 rounded-full text-sm font-bold">Maybe later</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Itinerary Results Container -->
+<section id="itinerary-container" class="mb-16 px-6 max-w-5xl mx-auto">
+    <!-- Itinerary results will be dynamically inserted here -->
+    <div class="loading text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <p class="mt-4 text-on-surface-variant">Loading your personalized itinerary...</p>
+    </div>
+</section>
+
+<!-- User Profile Modal -->
+<div id="profile-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-lg shadow-lg max-w-2xl w-full my-8">
+        <div class="sticky top-0 bg-primary text-on-primary p-6 flex justify-between items-center rounded-t-lg">
+            <h2 class="headline-font text-2xl font-bold">Create Your Travel Profile</h2>
+            <button onclick="voyagerUI.hideProfileModal()" class="text-xl">✕</button>
+        </div>
+
+        <form id="profile-form" class="p-8 space-y-8 max-h-[70vh] overflow-y-auto">
+            <!-- Travel Goals -->
+            <div>
+                <h3 class="headline-font text-lg font-bold text-on-surface mb-3">🎯 Travel Goals</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="travel_goals" value="relaxation"> Relaxation
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="travel_goals" value="adventure"> Adventure
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="travel_goals" value="culture"> Culture
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="travel_goals" value="food"> Food
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="travel_goals" value="spiritual"> Spiritual
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="travel_goals" value="professional"> Professional
+                    </label>
+                </div>
+            </div>
+
+            <!-- Budget Parameters -->
+            <div class="space-y-3">
+                <h3 class="headline-font text-lg font-bold text-on-surface mb-3">💰 Budget Parameters</h3>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Total Budget</label>
+                    <input type="number" id="total_budget" placeholder="Enter total budget" class="w-full border rounded-lg p-2" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Daily Spend Limit</label>
+                    <input type="number" id="daily_spend" placeholder="Enter daily limit" class="w-full border rounded-lg p-2" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Budget Flexibility (1-10)</label>
+                    <input type="range" id="budget_flex" min="1" max="10" class="w-full" />
+                    <span id="flex_value" class="text-sm text-on-surface-variant">5</span>
+                </div>
+            </div>
+
+            <!-- Travel Style -->
+            <div>
+                <h3 class="headline-font text-lg font-bold text-on-surface mb-3">✨ Travel Style</h3>
+                <div class="space-y-2">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="travel_style" value="luxury"> Luxury (5-star)
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="travel_style" value="comfort"> Comfort (3-4 star)
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="travel_style" value="budget"> Budget (hostels/local)
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="radio" name="travel_style" value="mixed"> Mixed
+                    </label>
+                </div>
+            </div>
+
+            <!-- Interests -->
+            <div>
+                <h3 class="headline-font text-lg font-bold text-on-surface mb-3">🎭 Interests</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="interests" value="art"> Art
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="interests" value="nature"> Nature
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="interests" value="food"> Food
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="interests" value="nightlife"> Nightlife
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="interests" value="history"> History
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="interests" value="spirituality"> Spirituality
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="interests" value="sports"> Sports
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="interests" value="wellness"> Wellness
+                    </label>
+                </div>
+            </div>
+
+            <!-- Constraints -->
+            <div>
+                <h3 class="headline-font text-lg font-bold text-on-surface mb-3">⚠️ Constraints & Needs</h3>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Mobility</label>
+                        <select id="mobility" class="w-full border rounded-lg p-2">
+                            <option value="">Select...</option>
+                            <option value="full">Full mobility</option>
+                            <option value="limited">Limited mobility</option>
+                            <option value="wheelchair">Wheelchair</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Dietary Preferences</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="dietary" value="vegetarian"> Vegetarian
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="dietary" value="vegan"> Vegan
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="dietary" value="halal"> Halal
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="dietary" value="gluten-free"> Gluten-free
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Fear Factors</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="fears" value="heights"> Heights
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="fears" value="water"> Water
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="fears" value="crowds"> Crowds
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Energy Profile -->
+            <div>
+                <h3 class="headline-font text-lg font-bold text-on-surface mb-3">⚡ Energy Profile</h3>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Chronotype</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="chronotype" value="early_riser"> Early riser
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="chronotype" value="night_owl"> Night owl
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="chronotype" value="flexible"> Flexible
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Activity Intensity (1-10)</label>
+                        <input type="range" id="activity_intensity" min="1" max="10" class="w-full" />
+                        <span id="intensity_value" class="text-sm text-on-surface-variant">5</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Travel Companions -->
+            <div>
+                <h3 class="headline-font text-lg font-bold text-on-surface mb-3">👥 Travel Companions</h3>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Traveling with</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="companions" value="solo"> Solo
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="companions" value="couple"> Couple
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="companions" value="family"> Family
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="companions" value="group"> Group
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Group Size (if applicable)</label>
+                        <input type="number" id="group_size" min="1" placeholder="1" class="w-full border rounded-lg p-2" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="flex gap-3 pt-4 sticky bottom-0 bg-white">
+                <button type="button" onclick="voyagerUI.hideProfileModal()" class="flex-1 border border-on-surface rounded-lg py-2 font-bold hover:bg-on-surface/5">Cancel</button>
+                <button type="button" onclick="voyagerUI.saveProfile()" class="flex-1 bg-primary text-on-primary rounded-lg py-2 font-bold hover:scale-105 transition-all">Save Profile & Generate Itinerary</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pt-3 pb-8 bg-white/90 dark:bg-slate-950/90 backdrop-blur-2xl shadow-[0_-8px_30px_rgb(0,0,0,0.04)] z-50 rounded-t-[32px]">
+<div class="flex flex-col items-center justify-center bg-sky-100 dark:bg-sky-900/40 text-sky-900 dark:text-sky-100 rounded-[20px] px-5 py-2.5 transform scale-105 transition-all">
+<span class="material-symbols-outlined" data-icon="home" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-['Inter'] text-[11px] font-semibold uppercase tracking-wider mt-1">Home</span>
+</div>
+<div class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 px-5 py-2.5 hover:text-sky-600 dark:hover:text-sky-300 cubic-bezier(0.34,1.56,0.64,1) hover:scale-110 active:scale-90 transition-all cursor-pointer">
+<span class="material-symbols-outlined" data-icon="explore">explore</span>
+<span class="font-['Inter'] text-[11px] font-semibold uppercase tracking-wider mt-1">Explore</span>
+</div>
+<div class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 px-5 py-2.5 hover:text-sky-600 dark:hover:text-sky-300 cubic-bezier(0.34,1.56,0.64,1) hover:scale-110 active:scale-90 transition-all cursor-pointer">
+<span class="material-symbols-outlined" data-icon="map">map</span>
+<span class="font-['Inter'] text-[11px] font-semibold uppercase tracking-wider mt-1">Trips</span>
+</div>
+<div class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 px-5 py-2.5 hover:text-sky-600 dark:hover:text-sky-300 cubic-bezier(0.34,1.56,0.64,1) hover:scale-110 active:scale-90 transition-all cursor-pointer">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-['Inter'] text-[11px] font-semibold uppercase tracking-wider mt-1">Profile</span>
+</div>
+</nav>
+</body></html>

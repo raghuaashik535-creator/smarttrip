@@ -1,0 +1,6 @@
+Flask==2.0.1
+Flask-CORS==4.0.0
+requests==2.25.1
+pytest==6.2.4
+# Additional dependencies for Voyager AI Platform
+# (Currently uses only standard library - no additional packages needed)
